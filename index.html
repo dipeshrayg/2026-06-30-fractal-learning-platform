@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fractal Learning Platform</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Arial', sans-serif;
+      background: linear-gradient(135deg, #1e1e2f, #2e2e4d);
+      overflow: hidden;
+      color: white;
+    }
+    #ui-panel {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      backdrop-filter: blur(10px);
+      padding: 15px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+      z-index: 100;
+    }
+    #ui-panel label {
+      display: block;
+      margin-bottom: 10px;
+    }
+    #ui-panel button {
+      background-color: #4caf50;
+      border: none;
+      border-radius: 4px;
+      padding: 10px 20px;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+    #ui-panel button:hover,
+    #ui-panel button:focus {
+      background-color: #45a049;
+    }
+    #ui-panel input[type="range"] {
+      width: 100%;
+      margin-top: 5px;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      background: #ddd;
+      outline: none;
+      opacity: 0.7;
+      transition: opacity 0.3s ease;
+    }
+    #ui-panel input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      background: #4caf50;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+    #ui-panel input[type="range"]:focus {
+      opacity: 1;
+    }
+    #ui-panel input[type="range"]:hover {
+      opacity: 1;
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+    }
+    #title {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      color: #ffffff;
+      background: rgba(0, 0, 0, 0.7);
+      padding: 10px;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 16px;
+      z-index: 100;
+    }
+    #instructions {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      color: #ffffff;
+      background: rgba(0, 0, 0, 0.7);
+      padding: 10px;
+      border-radius: 8px;
+      text-align: left;
+      font-size: 14px;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body>
+<div id="canvas-container">
+  <canvas id="fractal-canvas"></canvas>
+</div>
+<div id="title">
+  <h1>Fractal Learning Platform</h1>
+  <p>Explore beautiful fractals interactively. Use the controls to zoom, pan, and toggle exploration mode.</p>
+</div>
+<div id="ui-panel">
+  <label>
+    Zoom: <span id="zoom-value">1.0</span>
+    <input type="range" id="zoom-slider" min="0.5" max="5" step="0.1" value="1.0" aria-label="Zoom Level">
+  </label>
+  <button id="explore-button">Toggle Exploration Mode</button>
+  <label>
+    Center X: <span id="center-x-value">0.0</span>
+    <input type="range" id="center-x-slider" min="-2" max="2" step="0.1" value="0" aria-label="Fractal Center X">
+  </label>
+  <label>
+    Center Y: <span id="center-y-value">0.0</span>
+    <input type="range" id="center-y-slider" min="-2" max="2" step="0.1" value="0" aria-label="Fractal Center Y">
+  </label>
+  <button id="reset-button">Reset Fractal</button>
+</div>
+<div id="instructions">
+  <p><strong>Quick Guide:</strong> Use the Zoom slider to adjust detail, move the Center sliders to shift the focus, and click "Toggle Exploration Mode" for enhanced interaction. Reset to default anytime.</p>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="fractal.js"></script>
+<script>
+  const canvas = document.getElementById('fractal-canvas');
+  const zoomSlider = document.getElementById('zoom-slider');
+  const zoomValue = document.getElementById('zoom-value');
+  const centerXSlider = document.getElementById('center-x-slider');
+  const centerYSlider = document.getElementById('center-y-slider');
+  const centerXValue = document.getElementById('center-x-value');
+  const centerYValue = document.getElementById('center-y-value');
+  const exploreButton = document.getElementById('explore-button');
+  const resetButton = document.getElementById('reset-button');
+
+  let fractalApi;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    fractalApi = initializeFractal(canvas);
+    fractalApi.animate();
+  });
+
+  zoomSlider.addEventListener('input', (e) => {
+    const zoomLevel = parseFloat(e.target.value);
+    zoomValue.textContent = zoomLevel.toFixed(1);
+    fractalApi.setZoom(zoomLevel);
+  });
+
+  exploreButton.addEventListener('click', () => {
+    fractalApi.toggleExploreMode();
+  });
+
+  centerXSlider.addEventListener('input', (e) => {
+    const centerX = parseFloat(e.target.value);
+    centerXValue.textContent = centerX.toFixed(1);
+    fractalApi.setCenter(centerX, parseFloat(centerYSlider.value));
+  });
+
+  centerYSlider.addEventListener('input', (e) => {
+    const centerY = parseFloat(e.target.value);
+    centerYValue.textContent = centerY.toFixed(1);
+    fractalApi.setCenter(parseFloat(centerXSlider.value), centerY);
+  });
+
+  resetButton.addEventListener('click', () => {
+    zoomSlider.value = 1.0;
+    centerXSlider.value = 0;
+    centerYSlider.value = 0;
+    zoomValue.textContent = '1.0';
+    centerXValue.textContent = '0.0';
+    centerYValue.textContent = '0.0';
+    fractalApi.setZoom(1.0);
+    fractalApi.setCenter(0, 0);
+  });
+
+  window.addEventListener('resize', () => {
+    fractalApi.resize();
+  });
+</script>
+</body>
+</html>
